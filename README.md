@@ -2,14 +2,15 @@
 
 # ❄️ Obsidian Prism Zen
 
-**让 Antigravity 变得「好看、清晰、静心、又省电」的轻量级伴生增强插件**
+**让 Antigravity 变得「好看、清晰、静心、省电，还带实时遥测与 Gemini娘 萌宠」的一键增强全家桶**
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Based on](https://img.shields.io/badge/Based%20on-Obsidian%20Prism-8A2BE2)](https://github.com/RMvdesi/obsidian-prism)
-[![Zero Daemon](https://img.shields.io/badge/Background%20Cost-0%25%20CPU-10B981)](#四省电不给电脑添堵才是真优雅)
-[![Auto Persist](https://img.shields.io/badge/Update%20Safe-SessionStart%20Hook-F59E0B)](#更新不丢改动冲突还能自愈)
+[![Telemetry](https://img.shields.io/badge/Integrated-Agy%20Powertools-0EA5E9)](https://github.com/WhiteBr1ck/agy-powertools)
+[![Desktop Pet](https://img.shields.io/badge/macOS%20Pet-Gemini娘%20桌宠-EC4899)](#-五灵动与效率codex-同级便利而可爱的-gemini娘-桌宠--实时遥测)
+[![Zero Daemon](https://img.shields.io/badge/Zen%20Patch-0%25%20CPU-10B981)](#四省电不给电脑添堵才是真优雅)
 
-*如果你也喜欢 [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) 的灵动美学，但总觉得动态壁纸有点费电、浅色模式侧边栏字太淡、长对话时底部输入框占地方——这个仅 3 个文件的轻量二次开发伴生插件，就是为你准备的。*
+*喜欢 [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) 的灵动美学，又想要 **Agy Powertools** 的实时速度遥测和 **Codex 同级便利的桌面萌宠提醒**？现在不用一个个折腾配置了——一键自动检测本地已装插件，**缺啥补啥、已装保留、零冲突融合**！*
 
 <br/>
 
@@ -19,20 +20,7 @@
 
 ---
 
-## ✨ 为什么做这个二次开发？
-
-原版 `obsidian-prism` 已经把 Antigravity 的视觉拉高了好几个档次，但在日常重度写代码、读长回复时，还是有几个让人忍不住想动手的痛点：
-
-- **强迫症难受**：动态壁纸只铺了一半，左侧列表、Chat 主页、分屏浏览器的外框各有各的色块，像打了补丁。
-- **浅色模式看瞎眼**：浅色雪景下，侧边栏灰色文字几乎融进背景里，找个历史对话要眯着眼睛。
-- **输入框太抢戏**：读长篇分析时，底部大输入框一直占着一块视野；想多写几行字时，又没法顺手拉高。
-- **笔记本风扇狂转**：全屏视频壁纸 + 实时高斯模糊 + 120Hz 全特效，GPU 占用飙升，电池肉眼可见地掉电。
-
-于是我们把这些痛点全部打包解决，做成了这个**零常驻进程、更新不覆盖、开箱即用**的 `Obsidian Prism Zen`！
-
----
-
-## 🌟 四大核心体验
+## 🌟 五大核心体验（图文 + 动图实拍佐证）
 
 ### 一、好看：强迫症福音，全窗口一体穿透
 
@@ -40,19 +28,22 @@
 - **Chat 与 Code 视觉彻底统一**：Chat 主页的输入框、快捷标签和切换胶囊，全部对齐 Code 模式的主题质感，再也不会一边发黄一边发白。
 - **多层次微玻璃折叠胶囊**：收起后不是一块单调的纯白弧形，而是带顶部高光、纵深渐变与淡淡虹彩底缘的磨砂玻璃胶囊，居中有力，看着就舒服。
 
-> 🎞️ **想看「胶囊展开 / 收起」、「上边缘拖拽调高」或「内置浏览器分屏穿透」的丝滑实录？**
-> 欢迎把你的录屏动图/截图放到 `assets/` 提 PR 一起展示！
+<div align="center">
+  <img src="assets/demo-snow-loop.gif" width="76%" alt="全窗口无缝慢雪背景 + 2 秒平滑循环实录" />
+  <br/>
+  <sub>▲ 实录证明：全窗口雪景透出与 2 秒平滑循环接缝实拍，无跳帧、无撕裂</sub>
+</div>
 
 ---
 
 ### 二、清晰：浅色模式终于不用眯眼找字了
 
 - **浅色黑体纯黑高对比**：开启浅色壁纸时，左侧列表文字自动切换为高对比黑体纯黑（`#0B0D12`），保留 `BETA` 标签与状态圆点原有的彩色提示。
-- **吸顶分组标题不再叠字**：给侧边栏的「置顶 / 空闲」吸顶标题加上独立磨砂背板，列表滚过去时再也不会字叠字。
+- **吸顶分组标题不再叠字**：给侧边栏的「执行中 / 空闲」吸顶标题加上独立磨砂背板，列表滚过去时再也不会字叠字。
 - **独立「左侧列表蒙版」滑块**：在设置 → `自定义静态 / 动态背景壁纸 (Beta)` 里，专门多了一个 **左侧列表蒙版（`0%–85%`）** 滑块，嫌字暗或嫌背景遮得多，随手一拖实时预览。
 
 <p align="center">
-  <img src="assets/sidebar-hd.jpg" width="38%" alt="左侧列表渐变融入、吸顶分组标题与黑体纯黑高对比实拍" />
+  <img src="assets/sidebar-hd.jpg" width="38%" alt="左侧列表渐变融入、吸顶分组标题与黑体纯黑高对比实拍（私人标题已打码）" />
 </p>
 
 ---
@@ -62,78 +53,106 @@
 - **默认展开，点外即收**：
   - 打开对话时输入框默认正常展开，不打断思路；
   - 想专注看长回复时，**点击窗口内任意非输入框区域**（包括侧边栏或对话正文），空输入框立刻安静收起为底部的微玻璃「**向 Gemini 提问**」胶囊，底部不再有一整条水平遮挡，**文字真正铺满全屏**；
-  - 想要继续提问？**单击胶囊**瞬间展开并自动聚焦光标；如果框里**已经打了字或有附件**，点外面只会失去焦点，**绝不误收起**！
+  - 想要继续提问？**单击胶囊**瞬间展开并自动聚焦光标；如果框里**已经打了字或有附件**，点外面只会失去焦点，**绝不误收起**；上方弹出工具审批选项卡时也完全不拦截点击！
 - **上边缘拖拽调高，底部纹丝不动**：鼠标移到展开态输入框的正上边缘，会出现一条细长的调节握把，上下拖拽即可自由拉伸编辑区高度（下边缘与工具栏完全固定），并自动记住你的偏好高度；双击握把一键恢复默认。
 - **设置面板自带开关**：嫌不想收起？在壁纸设置最下方随时关掉「**输入框自动折叠胶囊**」即可（默认开启）。
+
+<div align="center">
+  <img src="assets/demo-capsule-zen.gif" width="84%" alt="输入框展开态与微玻璃折叠胶囊对比演示" />
+  <br/>
+  <sub>▲ 交互演示：展开态支持上边缘拖拽调高；点外部自动收起为「向 Gemini 提问」微玻璃胶囊，正文全屏无遮挡</sub>
+</div>
 
 ---
 
 ### 四、省电：不给电脑添堵，才是真优雅
 
-- **把高耗电的「逐帧 GPU 模糊」搬到离线做**：
-  - 原版开启实时 `blur` 后，GPU 每一帧都要对整块高分屏视频重算高斯模糊，耗电惊人。
-  - 我们附赠了零依赖的 macOS 原生工具 [`tools/make-seamless-wallpaper.swift`](tools/make-seamless-wallpaper.swift)，直接把柔和的均匀柔焦**离线烘焙**进视频画面里，同时用 2 秒 `smoothstep` 交叉叠化解决视频头尾跳帧！运行时自动跳过逐帧 `filter: blur()`，既有柔焦美感，又大幅解放 GPU。
-- **零 `:has()` 高频样式重算**：所有补丁选择器全部避开重型 `:has()`，AI 流式输出刷屏时更跟手。
-- **3 文件零常驻后台**：伴生插件只包含 `plugin.json`、`hooks.json`、`apply-patch.mjs` 三个小文件，仅在会话启动时花 ~60ms 校验一次并立即退出，**后台 CPU 占用 `0%`**。
+| 对比项 | 原版实时壁纸 | Obsidian Prism Zen 离线柔焦方案 |
+| :--- | :--- | :--- |
+| **背景模糊计算** | GPU 每帧对整块高分屏重算高斯模糊，风扇易起飞 | 用 `swift tools/make-seamless-wallpaper.swift` 离线烘焙进视频，运行时自动置 `0px` 实时滤镜 |
+| **头尾循环接缝** | 视频结尾直接跳回开头，有明显顿挫 | 内置 2 秒 `smoothstep` 交叉叠化，首尾丝滑无感衔接 |
+| **高频率样式重算** | 大量 `:has()` 选择器随流式输出频繁重绘 | 全部补丁避开重型 `:has()`，流式输出更跟手 |
+| **伴生常驻开销** | — | 仅 `plugin.json`、`hooks.json`、`apply-patch.mjs` 3 个文件，后台 CPU **0%** |
+
+---
+
+### 五、灵动与效率：Codex 同级便利而可爱的 Gemini娘 桌宠 + 实时遥测
+
+为了在长任务等待和密集开发时不漏掉任何一次确认、又能随时掌握上下文开销，全家桶还深度打包整合了这两项超实用能力：
+
+#### 🌸 1. Gemini娘 桌面伙伴（macOS Apple Silicon 专属）
+> 像 Codex 桌面端一样贴心——**Codex 同级别便利，而且二次元萌娘更可爱！**
+
+- **四种实时状态立绘动画**：`待机呼吸`（会自动眨眼卖萌）、`全力编码中`、`等待审批 ✦`（高光闪烁提示）、`任务完成 🎉`（欢呼庆祝）。
+- **挂机不漏确认**：当命令需要跳出沙箱、弹出选择题审批或任务彻底完成时，自动弹出桌面气泡提示、播放轻柔音效并发送 **macOS 原生系统通知**。
+- **点击直达前台**：切到别的软件摸鱼或查资料时，直接**点一下 Gemini娘 或气泡里的「去审批 ✦」**，瞬间把 Antigravity 窗口拉回最前面！
+- **菜单栏随时可控**：顶部状态栏 `✦` 图标支持一键显示/隐藏桌宠、预览四种状态、单独开关提示音或系统通知。
+
+<p align="center">
+  <img src="assets/demo-gemini-pet.gif" width="38%" alt="Gemini娘 桌面伙伴四种状态立绘动图演示" />
+  <img src="assets/gemini-pet-notify.jpg" width="44%" alt="Gemini娘 实时陪伴与任务完成气泡提醒实拍" />
+</p>
+
+#### 📊 2. Agy Powertools 实时性能遥测与会话增强
+- **上下文占用 & 生成速度一目了然**：在输入框底部实时显示当前上下文百分比圆环（如 `31.6%`）与实时生成速率（如 `56.6 tok/s`），什么时候该 `/compact` 心里有数。
+- **高效开发百宝箱**：内置会话分叉（Branch）、本地多币种用量统计面板、文件外部编辑器行号跳转等实用能力。
 
 <div align="center">
-  <img src="assets/demo-snow-loop.gif" width="70%" alt="离线柔焦 + 2秒叠化无缝循环实录" />
-  <br/>
-  <sub>▲ 实录证明：跨越循环接缝的 4 秒片段，离线柔焦、头尾连贯无跳帧，运行时 0 实时滤镜开销</sub>
+  <img src="assets/telemetry-badge.png" width="42%" alt="输入框底部实时上下文占用与生成速度遥测" />
 </div>
 
 ---
 
-## 🚀 极简一键安装（连同原版自动搞定）
+## 🚀 智能一键安装（自动检测本地，缺啥补啥！）
 
-> **前置条件**：只需已安装 **Node.js（>= 20）**。如果本机还没装原版 [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)，安装脚本会**自动帮你连同原版一起装好**！
+> 无论你本机是**零基础全新安装**，还是**已经装过其中某一个插件（比如已有 `obsidian-prism` 或 `agy-powertools`）**，脚本都会先扫描本地 `~/.gemini/config/plugins/`，**完整保留你已装好的插件和配置不覆盖，只自动补齐缺失的部分，并以无痛补丁包注入 Zen 增强！**
 
 ### 方式一：🤖 懒人首选 — 直接发给 AI 助手全自动安装（推荐）
 
-把下面这段提示词直接复制发给你的 **Antigravity / Claude Code / Cursor** 等 AI 助手，它会自动完成检查、安装、校验与清理：
+把下面这段提示词直接复制发给你的 **Antigravity / Claude Code / Cursor** 等 AI 助手：
 
 ```text
-请帮我全自动安装整套 Obsidian Prism Zen 美化与省电增强插件（仓库：https://github.com/haotian049-cpu/obsidian-prism-zen）：
-1. 检查本地是否已安装 ~/.gemini/config/plugins/obsidian-prism，若未安装请自动从 https://github.com/RMvdesi/obsidian-prism 拉取安装上游底座插件；
-2. 安装 obsidian-prism-zen 伴生插件（plugin.json、apply-patch.mjs 及适配我本机路径的 hooks.json）到 ~/.gemini/config/plugins/obsidian-prism-zen/，或直接执行一键安装脚本并运行补丁校验；
-3. 确认所有目标文件已成功打上补丁、无语法错误且无冲突；
-4. 清理安装过程中产生的所有临时文件（若有）；
-5. 完成后用中文告诉我安装结果，并提醒我完全重启一次 Antigravity 生效（如我后续想把自己的动态壁纸做成离线柔焦省电版，也请附上 swift tools/make-seamless-wallpaper.swift 的用法）。
+请帮我智能安装 Obsidian Prism Zen 增强全家桶（仓库：https://github.com/haotian049-cpu/obsidian-prism-zen）：
+1. 先检查我本地 ~/.gemini/config/plugins/ 中已经安装了哪些插件（obsidian-prism、agy-powertools、gemini-pet），务必保留我已有的插件与个人配置不被覆盖；
+2. 仅针对缺失的组件进行按需补齐（缺失 obsidian-prism 自动从 RMvdesi/obsidian-prism 安装；缺失 agy-powertools 自动从 WhiteBr1ck/agy-powertools 安装；若我是 macOS Apple Silicon 且缺失桌宠，自动部署仓库内的 extras/gemini-pet）；
+3. 部署 obsidian-prism-zen 伴生补丁包（plugin.json、apply-patch.mjs 与适配本机路径的 hooks.json）并立即运行补丁校验，确认零冲突、语法检查通过；
+4. 清理安装过程中产生的临时文件；
+5. 用中文告诉我本次「保留了哪些已有插件 / 新补装了哪些组件」，并提醒我完全重启一次 Antigravity（macOS 按 Cmd+Q）生效。
 ```
 
-### 方式二：⚡ 一行命令一键安装（macOS / Linux）
+### 方式二：⚡ 一行命令智能一键安装（macOS / Linux）
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/haotian049-cpu/obsidian-prism-zen/main/install.sh | bash
 ```
 
-一键卸载：
-
+按需定制安装参数（已装过的插件会自动跳过，也可以手动加参数跳过）：
 ```bash
+# 只装 Zen 视觉美化补丁包（不装遥测和桌宠，缺失原版 prism 时仍会自动补装）
+curl -fsSL https://raw.githubusercontent.com/haotian049-cpu/obsidian-prism-zen/main/install.sh | bash -s -- --only-zen
+
+# 跳过遥测插件 或 跳过桌宠
+curl -fsSL https://raw.githubusercontent.com/haotian049-cpu/obsidian-prism-zen/main/install.sh | bash -s -- --no-powertools --no-pet
+
+# 一键卸载（仅移除 obsidian-prism-zen 与 gemini-pet，保留上游插件与个人数据）
 curl -fsSL https://raw.githubusercontent.com/haotian049-cpu/obsidian-prism-zen/main/install.sh | bash -s -- --uninstall
 ```
 
-### 方式三：🪟 跨平台 / 手动安装（Windows / macOS / Linux）
+### 方式三：🪟 跨平台 / 本地仓库安装（Windows / macOS / Linux）
 
 ```bash
 git clone https://github.com/haotian049-cpu/obsidian-prism-zen.git
 cd obsidian-prism-zen
-node install.mjs
+node install.mjs        # 同样支持 --only-zen / --no-powertools / --no-pet / --uninstall
 ```
 
-> 安装脚本会自动将 3 个伴生文件部署到 `~/.gemini/config/plugins/obsidian-prism-zen/`，生成适配你本机路径的 `hooks.json`，并在缺失时自动补装 `obsidian-prism`，随后立刻打上增强补丁。**完全退出并重启一次 Antigravity（macOS 按 `Cmd + Q`）即可生效！**
+> **完全退出并重启一次 Antigravity（macOS 按 `Cmd + Q`）即可全部生效！**
 
 ### 附赠：自制「无缝循环 + 离线柔焦」省电壁纸（macOS）
 
 ```bash
 # 用法: swift tools/make-seamless-wallpaper.swift <输入视频> <输出mp4> [模糊半径=4.5] [叠化秒数=2.0]
 swift tools/make-seamless-wallpaper.swift ~/Downloads/my-snow.mp4 ~/Pictures/ObsidianPrism/slow-motion-snow-pine-forest.mp4 4.5 2.0
-```
-
-### 跨平台卸载
-
-```bash
-node install.mjs --uninstall
 ```
 
 ---
@@ -150,9 +169,10 @@ node install.mjs --uninstall
 
 ## 🙏 致谢与开源协议
 
-- **致敬上游**：本项目基于优秀的开源项目 [**RMvdesi/obsidian-prism**](https://github.com/RMvdesi/obsidian-prism) 进行二次开发与伴生增强，所有核心渲染底座与壁纸引擎归原作者所有，强烈建议大家也给原仓库点个 Star！
-- **开源协议**：遵循上游相同的 [**GPL-3.0 License**](LICENSE)。
+- **视觉渲染底座**：感谢优秀开源项目 [**RMvdesi/obsidian-prism**](https://github.com/RMvdesi/obsidian-prism)（GPL-3.0）提供全套光学渲染与壁纸引擎，强烈建议大家给原仓库点 Star！
+- **实时遥测与效率增强**：感谢优秀开源项目 [**WhiteBr1ck/agy-powertools**](https://github.com/WhiteBr1ck/agy-powertools)（MIT）提供实时上下文占用、`tok/s` 速率与会话增强。
+- **开源协议**：本项目主仓库遵循 [**GPL-3.0 License**](LICENSE)。
 
 <div align="center">
-  <b>如果这个小插件让你的 Antigravity 变得更好看、更省电、更顺手，欢迎点一颗右上角的 ⭐ Star 支持一下！</b>
+  <b>如果这套「静心美学 + 实时遥测 + Gemini娘 萌宠」全家桶让你的 Antigravity 更好看、更省电、更顺手，欢迎点一颗右上角的 ⭐ Star 支持一下！</b>
 </div>
