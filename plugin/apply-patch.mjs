@@ -4,7 +4,8 @@ import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 
 const PRISM_DIR = path.join(os.homedir(), '.gemini', 'config', 'plugins', 'obsidian-prism');
-const PATCH_MARKER = '/* @obsidian-prism-liquid-patch:v18 */';
+const PATCH_VERSION = 'v18';
+const PATCH_MARKER = `/* @obsidian-prism-liquid-patch:${PATCH_VERSION} */`;
 const isHook = process.argv.includes('--hook');
 
 function checkJsSyntax(filePath) {
@@ -533,7 +534,7 @@ function main() {
   }
   if (allMarked) {
     if (isHook) process.stdout.write('{}');
-    else console.log('All files already patched with v18.');
+    else console.log(`All files already patched with ${PATCH_VERSION}.`);
     return;
   }
 
@@ -566,7 +567,7 @@ function main() {
       process.stdout.write(JSON.stringify({
         hookSpecificOutput: {
           hookEventName: 'SessionStart',
-          additionalContext: `[obsidian-prism-liquid-patch] 检测到 obsidian-prism 更新导致补丁冲突，已自动回滚冲突文件。请为用户重新适配：${conflicts.join(' | ')}`,
+          additionalContext: `[obsidian-prism-zen] 检测到 obsidian-prism 更新导致补丁冲突，已自动回滚冲突文件。请为用户重新适配：${conflicts.join(' | ')}`,
         },
       }));
     } else {
@@ -577,7 +578,7 @@ function main() {
       console.error(conflicts.join('\n'));
       process.exitCode = 1;
     } else {
-      console.log('Patched v17 successfully.');
+      console.log(`Patched ${PATCH_VERSION} successfully.`);
     }
   }
 }

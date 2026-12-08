@@ -20,10 +20,24 @@ function uninstall() {
   console.log('如需彻底还原 obsidian-prism 原版文件，可在 Antigravity 中重装或更新一次 obsidian-prism。');
 }
 
+function ensureUpstreamPrism() {
+  if (fs.existsSync(TARGET_PRISM_DIR)) return true;
+  console.log('未检测到原版 obsidian-prism，正在自动补装上游插件...');
+  try {
+    fs.mkdirSync(PLUGINS_ROOT, { recursive: true });
+    execFileSync('git', ['clone', '--depth', '1', 'https://github.com/RMvdesi/obsidian-prism.git', TARGET_PRISM_DIR], { stdio: 'inherit' });
+    fs.rmSync(path.join(TARGET_PRISM_DIR, '.git'), { recursive: true, force: true });
+    console.log(`已自动安装上游 obsidian-prism 到: ${TARGET_PRISM_DIR}`);
+    return true;
+  } catch (err) {
+    console.error(`自动安装上游 obsidian-prism 失败: ${err?.message || err}`);
+    console.error('请先安装 git 或在 Antigravity 中手动安装 obsidian-prism 后再运行本脚本。');
+    return false;
+  }
+}
+
 function install() {
-  if (!fs.existsSync(TARGET_PRISM_DIR)) {
-    console.error(`未找到宿主插件目录: ${TARGET_PRISM_DIR}`);
-    console.error('请先在 Antigravity 中安装 obsidian-prism 插件后再运行本脚本。');
+  if (!ensureUpstreamPrism()) {
     process.exitCode = 1;
     return;
   }

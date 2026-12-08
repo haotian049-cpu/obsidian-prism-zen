@@ -89,9 +89,36 @@
 
 ---
 
-## 🚀 极简安装（30 秒搞定）
+## 🚀 极简一键安装（连同原版自动搞定）
 
-> **前置条件**：已安装 Node.js（>= 20）及原版 [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) 插件。
+> **前置条件**：只需已安装 **Node.js（>= 20）**。如果本机还没装原版 [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)，安装脚本会**自动帮你连同原版一起装好**！
+
+### 方式一：🤖 懒人首选 — 直接发给 AI 助手全自动安装（推荐）
+
+把下面这段提示词直接复制发给你的 **Antigravity / Claude Code / Cursor** 等 AI 助手，它会自动完成检查、安装、校验与清理：
+
+```text
+请帮我全自动安装整套 Obsidian Prism Zen 美化与省电增强插件（仓库：https://github.com/haotian049-cpu/obsidian-prism-zen）：
+1. 检查本地是否已安装 ~/.gemini/config/plugins/obsidian-prism，若未安装请自动从 https://github.com/RMvdesi/obsidian-prism 拉取安装上游底座插件；
+2. 安装 obsidian-prism-zen 伴生插件（plugin.json、apply-patch.mjs 及适配我本机路径的 hooks.json）到 ~/.gemini/config/plugins/obsidian-prism-zen/，或直接执行一键安装脚本并运行补丁校验；
+3. 确认所有目标文件已成功打上补丁、无语法错误且无冲突；
+4. 清理安装过程中产生的所有临时文件（若有）；
+5. 完成后用中文告诉我安装结果，并提醒我完全重启一次 Antigravity 生效（如我后续想把自己的动态壁纸做成离线柔焦省电版，也请附上 swift tools/make-seamless-wallpaper.swift 的用法）。
+```
+
+### 方式二：⚡ 一行命令一键安装（macOS / Linux）
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/haotian049-cpu/obsidian-prism-zen/main/install.sh | bash
+```
+
+一键卸载：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/haotian049-cpu/obsidian-prism-zen/main/install.sh | bash -s -- --uninstall
+```
+
+### 方式三：🪟 跨平台 / 手动安装（Windows / macOS / Linux）
 
 ```bash
 git clone https://github.com/haotian049-cpu/obsidian-prism-zen.git
@@ -99,7 +126,7 @@ cd obsidian-prism-zen
 node install.mjs
 ```
 
-安装脚本会自动把 3 个伴生文件部署到 `~/.gemini/config/plugins/obsidian-prism-zen/`，生成适配你本机路径的 `hooks.json`，并立刻为本地的 `obsidian-prism` 打上增强补丁。**切换一下 Antigravity 窗口焦点或重启一次即可生效！**
+> 安装脚本会自动将 3 个伴生文件部署到 `~/.gemini/config/plugins/obsidian-prism-zen/`，生成适配你本机路径的 `hooks.json`，并在缺失时自动补装 `obsidian-prism`，随后立刻打上增强补丁。**完全退出并重启一次 Antigravity（macOS 按 `Cmd + Q`）即可生效！**
 
 ### 附赠：自制「无缝循环 + 离线柔焦」省电壁纸（macOS）
 
@@ -108,7 +135,7 @@ node install.mjs
 swift tools/make-seamless-wallpaper.swift ~/Downloads/my-snow.mp4 ~/Pictures/ObsidianPrism/slow-motion-snow-pine-forest.mp4 4.5 2.0
 ```
 
-### 一键卸载
+### 跨平台卸载
 
 ```bash
 node install.mjs --uninstall
