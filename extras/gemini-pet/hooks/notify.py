@@ -7,9 +7,12 @@ import tempfile
 import time
 import uuid
 
-TASKS_PATH = "/tmp/gemini-pet-tasks.json"
-LS_INFO_PATH = "/tmp/gemini-pet-ls.json"
-APPROVALS_DIR = "/tmp/gemini-pet-approvals"
+IS_WIN = sys.platform == "win32"
+BASE_TMP = tempfile.gettempdir() if IS_WIN else "/tmp"
+TASKS_PATH = os.path.join(BASE_TMP, "gemini-pet-tasks.json")
+LS_INFO_PATH = os.path.join(BASE_TMP, "gemini-pet-ls.json")
+APPROVALS_DIR = os.path.join(BASE_TMP, "gemini-pet-approvals")
+WIN_PID_PATH = os.path.join(BASE_TMP, "gemini-pet-win.pid")
 
 PAST_TOOL_LABELS = {
     "run_command": "已运行命令",
@@ -41,7 +44,8 @@ def atomic_write_json(path: str, payload: dict, mode: int = 0o644) -> None:
     os.makedirs(directory, exist_ok=True)
     fd, tmp_path = tempfile.mkstemp(prefix=".gp-", suffix=".json", dir=directory)
     try:
-        os.fchmod(fd, mode)
+        if not IS_WIN:
+            os.fchmod(fd, mode)
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False)
         os.replace(tmp_path, path)
@@ -65,6 +69,24 @@ def save_ls_info_if_present() -> None:
 
 
 def is_pet_running() -> bool:
+    if IS_WIN:
+        try:
+            if not os.path.exists(WIN_PID_PATH):
+                return False
+            with open(WIN_PID_PATH, "r", encoding="utf-8") as f:
+                pid = f.read().strip()
+            if not pid.isdigit():
+                return False
+            res = subprocess.run(
+                ["tasklist", "/FI", f"PID eq {pid}", "/NH"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                text=True,
+                creationflags=0x08000000,
+            )
+            return pid in (res.stdout or "")
+        except Exception:
+            return False
     res = subprocess.run(["pgrep", "-x", "GeminiPet"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return res.returncode == 0
 
@@ -74,6 +96,16 @@ def ensure_pet_running() -> None:
         if is_pet_running():
             return
         plugin_root = os.environ.get("PLUGIN_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if IS_WIN:
+            ps1_path = os.path.join(plugin_root, "win", "GeminiPet.ps1")
+            if os.path.exists(ps1_path):
+                subprocess.Popen(
+                    ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-STA", "-File", ps1_path],
+                    creationflags=0x08000000,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+            return
         app_path = os.path.join(plugin_root, "app", "GeminiPet.app")
         if os.path.exists(app_path):
             subprocess.Popen(["open", "-g", app_path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -87,7 +119,7 @@ def derive_title(data: dict) -> str:
         return raw_input[:18] + ("…" if len(raw_input) > 18 else "")
     cwd = str(data.get("cwd") or "").strip()
     if cwd:
-        base = os.path.basename(cwd.rstrip("/"))
+        base = os.path.basename(cwd.rstrip("/\\"))
         if base:
             return base[:18]
     return "Antigravity 任务"

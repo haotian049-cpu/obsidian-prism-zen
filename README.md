@@ -7,7 +7,7 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Based on](https://img.shields.io/badge/Based%20on-Obsidian%20Prism-8A2BE2)](https://github.com/RMvdesi/obsidian-prism)
 [![Telemetry](https://img.shields.io/badge/Integrated-Agy%20Powertools-0EA5E9)](https://github.com/WhiteBr1ck/agy-powertools)
-[![Desktop Pet](https://img.shields.io/badge/macOS%20Pet-Gemini娘%20桌宠-EC4899)](#-五灵动与效率codex-同级便利而可爱的-gemini娘-桌宠--实时遥测)
+[![Desktop Pet](https://img.shields.io/badge/macOS%20%26%20Windows-Gemini娘%20桌宠-EC4899)](#-五灵动与效率codex-同级便利而可爱的-gemini娘-桌宠--实时遥测)
 [![Zero Daemon](https://img.shields.io/badge/Zen%20Patch-0%25%20CPU-10B981)](#四省电不给电脑添堵才是真优雅)
 
 *刚下完 Antigravity 觉得界面太素、看长回复费眼、上下文悄悄爆表狂烧 Token、挂机跑长任务总怕漏审批？*
@@ -81,13 +81,13 @@
 
 为了在长任务等待和密集开发时不漏掉任何一次确认、又能随时掌握上下文开销，全家桶还深度打包整合了这两项超实用能力：
 
-#### 🌸 1. Gemini娘 桌面伙伴（macOS Apple Silicon 专属）
-> 像 Codex 桌面端一样贴心——**Codex 同级别便利，而且二次元萌娘更可爱！**
+#### 🌸 1. Gemini娘 桌面伙伴（macOS & Windows 双平台全支持！）
+> 像 Codex 桌面端一样贴心——**Codex 同级别便利，而且二次元萌娘更可爱！**（macOS 采用原生 Swift App；Windows 10/11 采用原生 .NET WPF 透明窗体，**零第三方依赖、开箱即用**）
 
 - **四种实时状态立绘动画**：`待机呼吸`（会自动眨眼卖萌）、`全力编码中`、`等待审批 ✦`（高光闪烁提示）、`任务完成 🎉`（欢呼庆祝）。
-- **挂机不漏确认**：当命令需要跳出沙箱、弹出选择题审批或任务彻底完成时，自动弹出桌面气泡提示、播放轻柔音效并发送 **macOS 原生系统通知**。
-- **点击直达前台**：切到别的软件摸鱼或查资料时，直接**点一下 Gemini娘 或气泡里的「去审批 ✦」**，瞬间把 Antigravity 窗口拉回最前面！
-- **菜单栏随时可控**：顶部状态栏 `✦` 图标支持一键显示/隐藏桌宠、预览四种状态、单独开关提示音或系统通知。
+- **挂机不漏确认**：当命令需要跳出沙箱或等待工具审批、以及任务完成时，自动弹出桌面气泡、播放轻柔提示音（macOS 同步系统通知；Windows 支持在气泡上直接点「允许 ✓ / 拒绝 ✕」）。
+- **点击直达前台**：切到别的软件查资料时，直接**点一下 Gemini娘 或气泡**，瞬间把 Antigravity 窗口拉回最前面！
+- **菜单栏 / 托盘随时可控**：macOS 点击顶部菜单栏 `✦`、Windows 右键系统托盘图标，可一键显示/隐藏桌宠、预览四种状态、随时开关提示音。
 
 <p align="center">
   <img src="assets/demo-gemini-pet.gif" width="38%" alt="Gemini娘 桌面伙伴四种状态立绘动图演示" />
@@ -115,7 +115,7 @@
 ```text
 请帮我智能安装 Obsidian Prism Zen 增强全家桶（仓库：https://github.com/haotian049-cpu/obsidian-prism-zen）：
 1. 先检查我本地 ~/.gemini/config/plugins/ 中已经安装了哪些插件（obsidian-prism、agy-powertools、gemini-pet），务必保留我已有的插件与个人配置不被覆盖；
-2. 仅针对缺失的组件进行按需补齐（缺失 obsidian-prism 自动从 RMvdesi/obsidian-prism 安装；缺失 agy-powertools 自动从 WhiteBr1ck/agy-powertools 安装；若我是 macOS Apple Silicon 且缺失桌宠，自动部署仓库内的 extras/gemini-pet）；
+2. 仅针对缺失的组件进行按需补齐（缺失 obsidian-prism 自动从 RMvdesi/obsidian-prism 安装；缺失 agy-powertools 自动从 WhiteBr1ck/agy-powertools 安装；若我是 macOS Apple Silicon 或 Windows，且缺失桌宠，自动部署仓库内的 extras/gemini-pet，Windows 需确保 hooks.json 使用本机可用的 python 命令）；
 3. 部署 obsidian-prism-zen 伴生补丁包（plugin.json、apply-patch.mjs 与适配本机路径的 hooks.json）并立即运行补丁校验，确认零冲突、语法检查通过；
 4. 清理安装过程中产生的临时文件；
 5. 用中文告诉我本次「保留了哪些已有插件 / 新补装了哪些组件」，并提醒我完全重启一次 Antigravity（macOS 按 Cmd+Q）生效。

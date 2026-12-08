@@ -17,6 +17,8 @@ const onlyZen = args.has('--only-zen');
 const noPowertools = args.has('--no-powertools');
 const noPet = args.has('--no-pet');
 const isMacArm = process.platform === 'darwin' && process.arch === 'arm64';
+const isWin = process.platform === 'win32';
+const isPetSupported = isMacArm || isWin;
 
 function uninstall() {
   let removed = 0;
@@ -70,8 +72,25 @@ function ensurePowertools(tmpDir) {
   }
 }
 
+function detectPythonCmd() {
+  const candidates = isWin
+    ? [
+        ['python', ['--version']],
+        ['py', ['-3', '--version']],
+        ['python3', ['--version']],
+      ]
+    : [['python3', ['--version']]];
+  for (const [bin, probeArgs] of candidates) {
+    try {
+      execFileSync(bin, probeArgs, { stdio: 'ignore' });
+      return bin === 'py' ? 'py -3' : bin;
+    } catch {}
+  }
+  return isWin ? 'python' : 'python3';
+}
+
 function ensureGeminiPet() {
-  if (onlyZen || noPet || !isMacArm) return;
+  if (onlyZen || noPet || !isPetSupported) return;
   if (fs.existsSync(TARGET_PET_DIR)) {
     console.log('→ gemini-pet 已安装，跳过（保留你的现有桌宠设置）。');
     return;
@@ -80,6 +99,14 @@ function ensureGeminiPet() {
   if (!fs.existsSync(srcPet)) return;
   console.log('→ 正在按需补装 Gemini娘 桌面伙伴 ...');
   fs.cpSync(srcPet, TARGET_PET_DIR, { recursive: true });
+  if (isWin) {
+    const pyCmd = detectPythonCmd();
+    const hooksPath = path.join(TARGET_PET_DIR, 'hooks.json');
+    if (fs.existsSync(hooksPath)) {
+      const hooksRaw = fs.readFileSync(hooksPath, 'utf8').replaceAll('python3 ./hooks/notify.py', `${pyCmd} ./hooks/notify.py`);
+      fs.writeFileSync(hooksPath, hooksRaw, 'utf8');
+    }
+  }
 }
 
 function install() {
@@ -87,7 +114,7 @@ function install() {
   console.log(`  • obsidian-prism      : ${fs.existsSync(TARGET_PRISM_DIR) ? '已安装（保留现有配置）' : '未安装'}`);
   console.log(`  • obsidian-prism-zen  : ${fs.existsSync(TARGET_ZEN_DIR) ? '已安装（将增量更新）' : '未安装'}`);
   console.log(`  • agy-powertools      : ${fs.existsSync(TARGET_POWERTOOLS_DIR) ? '已安装（保留现有配置）' : '未安装'}`);
-  console.log(`  • gemini-pet (macOS)  : ${isMacArm ? (fs.existsSync(TARGET_PET_DIR) ? '已安装（保留现有设置）' : '未安装') : `当前平台 (${process.platform}/${process.arch}) 不适用，自动跳过`}\n`);
+  console.log(`  • gemini-pet (macOS/Win) : ${isPetSupported ? (fs.existsSync(TARGET_PET_DIR) ? '已安装（保留现有设置）' : '未安装') : `当前平台 (${process.platform}/${process.arch}) 不适用，自动跳过`}\n`);
 
   if (!ensureUpstreamPrism()) {
     process.exitCode = 1;
