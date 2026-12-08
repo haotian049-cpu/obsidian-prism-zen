@@ -1,8 +1,8 @@
 <div align="center">
 
-# ❄️ Obsidian Prism Zen
+# ❄️ Obsidian Prism Zen — 下载 Antigravity（反重力）后必装的神级全家桶！
 
-**让 Antigravity 变得「好看、清晰、静心、省电，还带实时遥测与 Gemini娘 萌宠」的一键增强全家桶**
+**颜值拉满 · 效率翻倍 · 狠狠省下你的 Token 与笔记本电量 · 还送 Codex 同级便利的二次元萌娘桌宠！**
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Based on](https://img.shields.io/badge/Based%20on-Obsidian%20Prism-8A2BE2)](https://github.com/RMvdesi/obsidian-prism)
@@ -10,7 +10,8 @@
 [![Desktop Pet](https://img.shields.io/badge/macOS%20Pet-Gemini娘%20桌宠-EC4899)](#-五灵动与效率codex-同级便利而可爱的-gemini娘-桌宠--实时遥测)
 [![Zero Daemon](https://img.shields.io/badge/Zen%20Patch-0%25%20CPU-10B981)](#四省电不给电脑添堵才是真优雅)
 
-*喜欢 [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) 的灵动美学，又想要 **Agy Powertools** 的实时速度遥测和 **Codex 同级便利的桌面萌宠提醒**？现在不用一个个折腾配置了——一键自动检测本地已装插件，**缺啥补啥、已装保留、零冲突融合**！*
+*刚下完 Antigravity 觉得界面太素、看长回复费眼、上下文悄悄爆表狂烧 Token、挂机跑长任务总怕漏审批？*
+**装这一套就够了！** 一行命令智能扫描本地，已装插件自动保留、缺啥补啥：全窗口离线柔焦慢雪（**0 实时 GPU 模糊狂省电**）+ 点外即收微玻璃胶囊（**全屏沉浸阅读**）+ 实时上下文与 `tok/s` 监控（**精准卡点 `/compact` 狠省 Token**）+ **Gemini娘 桌面伙伴**（**审批/完成秒弹窗，点击直达前台**）！
 
 <br/>
 
