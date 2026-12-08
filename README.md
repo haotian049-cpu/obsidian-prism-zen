@@ -13,7 +13,7 @@
 
 <br/>
 
-<img src="assets/fullscreen-reading.jpg" width="88%" alt="全屏阅读与微玻璃胶囊效果" />
+<img src="assets/full-window-overview.jpg" width="96%" alt="Antigravity 全局实拍效果：全窗口雪景、高对比侧栏与微玻璃输入区" />
 
 </div>
 
@@ -40,13 +40,8 @@
 - **Chat 与 Code 视觉彻底统一**：Chat 主页的输入框、快捷标签和切换胶囊，全部对齐 Code 模式的主题质感，再也不会一边发黄一边发白。
 - **多层次微玻璃折叠胶囊**：收起后不是一块单调的纯白弧形，而是带顶部高光、纵深渐变与淡淡虹彩底缘的磨砂玻璃胶囊，居中有力，看着就舒服。
 
-<p align="center">
-  <img src="assets/browser-split.jpg" width="48%" alt="浏览器分屏全链路壁纸穿透" />
-  <img src="assets/chat-home.jpg" width="48%" alt="Chat 主页沉浸雪景" />
-</p>
-
-> 🎞️ **想看「胶囊展开 / 收起」与「上边缘拖拽调高」的丝滑手势？**
-> 欢迎把你的录屏动图放到 `assets/demo-capsule.gif` 提 PR 一起展示！
+> 🎞️ **想看「胶囊展开 / 收起」、「上边缘拖拽调高」或「内置浏览器分屏穿透」的丝滑实录？**
+> 欢迎把你的录屏动图/截图放到 `assets/` 提 PR 一起展示！
 
 ---
 
@@ -57,7 +52,7 @@
 - **独立「左侧列表蒙版」滑块**：在设置 → `自定义静态 / 动态背景壁纸 (Beta)` 里，专门多了一个 **左侧列表蒙版（`0%–85%`）** 滑块，嫌字暗或嫌背景遮得多，随手一拖实时预览。
 
 <p align="center">
-  <img src="assets/sidebar-contrast.jpg" width="52%" alt="左侧列表渐变融入与黑体纯黑高对比" />
+  <img src="assets/sidebar-hd.jpg" width="38%" alt="左侧列表渐变融入、吸顶分组标题与黑体纯黑高对比实拍" />
 </p>
 
 ---
