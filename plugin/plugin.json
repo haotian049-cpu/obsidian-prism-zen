@@ -1,6 +1,6 @@
 {
   "name": "obsidian-prism-zen",
   "displayName": "Obsidian Prism Zen — 极简微玻璃与全屏静心伴生增强",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "基于 obsidian-prism 二次开发的轻量伴生增强插件：全窗口动态壁纸穿透、微玻璃自动折叠胶囊、上边缘拖拽调高、浅色黑体高对比列表、离线柔焦省电、插件更新自动重打补丁。"
 }
