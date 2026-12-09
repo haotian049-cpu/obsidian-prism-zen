@@ -4,7 +4,7 @@ import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 
 const PRISM_DIR = path.join(os.homedir(), '.gemini', 'config', 'plugins', 'obsidian-prism');
-const PATCH_VERSION = 'v20';
+const PATCH_VERSION = 'v21';
 const PATCH_MARKER = `/* @obsidian-prism-liquid-patch:${PATCH_VERSION} */`;
 const isHook = process.argv.includes('--hook');
 
@@ -281,7 +281,7 @@ function patchWallpaperClient(src, conflicts) {
 }
 
 const SIDEBAR_PROJECTS_IIFE = `
-/* @ag-zen-sidebar-projects:v2 */
+/* @ag-zen-sidebar-projects:v3 */
 ;(function () {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.__agZenSidebarProjectsLoaded) return;
@@ -317,11 +317,16 @@ const SIDEBAR_PROJECTS_IIFE = `
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
   }
 
+  function normTitleKey(s) {
+    return String(s || '').replace(/\\s+/g, ' ').trim().toLowerCase();
+  }
+
   function getHostCatalogData() {
     var cat = window.__agZenHostCatalog;
     var hostProjectNames = [];
-    var hostConvWorkspace = {};
-    if (!cat || typeof cat !== 'object') return { hostProjectNames: hostProjectNames, hostConvWorkspace: hostConvWorkspace };
+    var hostConvById = {};
+    var hostConvByTitle = {};
+    if (!cat || typeof cat !== 'object') return { hostProjectNames: hostProjectNames, hostConvById: hostConvById, hostConvByTitle: hostConvByTitle };
     try {
       if (Array.isArray(cat.projects)) {
         for (var i = 0; i < cat.projects.length; i++) {
@@ -331,19 +336,21 @@ const SIDEBAR_PROJECTS_IIFE = `
           if (pname && hostProjectNames.indexOf(pname) === -1) hostProjectNames.push(pname);
         }
       }
-      if (Array.isArray(cat.items)) {
-        for (var j = 0; j < cat.items.length; j++) {
-          var it = cat.items[j];
-          if (!it || !it.cascadeId) continue;
-          var ws = String(it.workspace || '').trim();
-          if (ws && ws !== 'Standalone') {
-            hostConvWorkspace[String(it.cascadeId)] = ws;
-            if (hostProjectNames.indexOf(ws) === -1) hostProjectNames.push(ws);
-          }
+      var list = Array.isArray(cat.resolved) ? cat.resolved : (Array.isArray(cat.items) ? cat.items : []);
+      for (var j = 0; j < list.length; j++) {
+        var it = list[j];
+        if (!it) continue;
+        var ws = String(it.projectName || it.workspace || '').trim();
+        if (ws && ws !== 'Standalone') {
+          var id = String(it.id || it.cascadeId || '').trim();
+          if (id) hostConvById[id] = ws;
+          var tk = normTitleKey(it.title || '');
+          if (tk && !hostConvByTitle[tk]) hostConvByTitle[tk] = ws;
+          if (hostProjectNames.indexOf(ws) === -1) hostProjectNames.push(ws);
         }
       }
     } catch (e) {}
-    return { hostProjectNames: hostProjectNames, hostConvWorkspace: hostConvWorkspace };
+    return { hostProjectNames: hostProjectNames, hostConvById: hostConvById, hostConvByTitle: hostConvByTitle };
   }
 
   function ensureStyle() {
@@ -397,14 +404,48 @@ const SIDEBAR_PROJECTS_IIFE = `
     return txt ? txt.slice(0, 40) : '';
   }
 
-  function resolveRowProject(key, st, hostData, allProjects) {
+  function getRowTitleText(row) {
+    if (!row) return '';
+    try {
+      var clone = row.cloneNode(true);
+      clone.querySelectorAll && clone.querySelectorAll('.ag-zen-row-tag,.ag-zen-row-assign-btn').forEach(function (el) { el.remove(); });
+      var txt = (clone.textContent || '').replace(/\\s+/g, ' ').trim();
+      txt = txt.replace(/\\s+\\d+(?:s|m|h|d|w)$/i, '').trim();
+      return txt;
+    } catch (e) {
+      return (row.textContent || '').replace(/\\s+/g, ' ').trim();
+    }
+  }
+
+  function matchProjectByTitleKeyword(titleText, allProjects) {
+    var lower = normTitleKey(titleText);
+    if (!lower) return '';
+    var sorted = allProjects.slice().sort(function (a, b) { return b.length - a.length; });
+    for (var i = 0; i < sorted.length; i++) {
+      var p = sorted[i];
+      if (!p || p === '项目外' || p === '全部' || p === '未归类') continue;
+      var pl = p.toLowerCase();
+      if (pl.length >= 2 && lower.indexOf(pl) !== -1) return p;
+      var base = pl.split('/').pop();
+      if (base && base.length >= 3 && lower.indexOf(base) !== -1) return p;
+    }
+    return '';
+  }
+
+  function resolveRowProject(row, key, st, hostData, allProjects) {
     if (!key) return '';
     var manual = st.map[key];
     if (manual === EXPLICIT_NONE) return '';
     if (manual && allProjects.indexOf(manual) !== -1) return manual;
-    var hostProj = hostData.hostConvWorkspace[key] || '';
+    var hostProj = hostData.hostConvById[key] || '';
     if (hostProj && allProjects.indexOf(hostProj) !== -1) return hostProj;
-    return '';
+    var rTitle = getRowTitleText(row);
+    var tk = normTitleKey(rTitle);
+    if (tk && hostData.hostConvByTitle[tk]) {
+      var byT = hostData.hostConvByTitle[tk];
+      if (allProjects.indexOf(byT) !== -1) return byT;
+    }
+    return matchProjectByTitleKeyword(rTitle, allProjects);
   }
 
   function getMergedProjects(st, hostData) {
@@ -426,7 +467,7 @@ const SIDEBAR_PROJECTS_IIFE = `
     var st = loadStore();
     var hostData = getHostCatalogData();
     var allProjects = getMergedProjects(st, hostData);
-    var curProj = resolveRowProject(key, st, hostData, allProjects);
+    var curProj = resolveRowProject(row, key, st, hostData, allProjects);
 
     var pop = document.createElement('div');
     pop.id = POPOVER_ID;
@@ -518,7 +559,7 @@ const SIDEBAR_PROJECTS_IIFE = `
     var unassignedCount = 0;
     for (var i = 0; i < rows.length; i++) {
       var k = getConvKey(rows[i]);
-      var p = resolveRowProject(k, st, hostData, allProjects);
+      var p = resolveRowProject(rows[i], k, st, hostData, allProjects);
       if (p) counts[p] = (counts[p] || 0) + 1;
       else unassignedCount++;
     }
@@ -652,7 +693,7 @@ const SIDEBAR_PROJECTS_IIFE = `
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i];
       var key = getConvKey(row);
-      var proj = resolveRowProject(key, st, hostData, allProjects);
+      var proj = resolveRowProject(row, key, st, hostData, allProjects);
 
       var show = true;
       if (st.active === UNASSIGNED) show = !proj;
@@ -989,12 +1030,22 @@ function patchSidebarClient(src, conflicts) {
     );
   }
 
+  const zenCatalogCode = `catalogItems = items;\n        try {\n          const resolved = [];\n          const normP = (p) => String(p || '').replace(/\\\\/g, '/').replace(/\\/+$/, '').toLowerCase();\n          for (let i = 0; i < entries.length; i++) {\n            const [cid, s] = entries[i];\n            if (!cid || !s) continue;\n            const meta = s.trajectoryMetadata || s || {};\n            const pid = String(s.projectId || s.workspaceId || meta.projectId || meta.workspaceId || '').trim();\n            const wsArr = Array.isArray(meta.workspaces) ? meta.workspaces : [];\n            const ws0 = wsArr[0] || {};\n            const cands = [ws0.workspaceFolderAbsoluteUri, ws0.gitRootAbsoluteUri, ws0.absoluteUri, meta.workspaceFolderAbsoluteUri, meta.cwdUri, meta.workingDirectoryUri, s.workspaceFolderAbsoluteUri, s.workspacePath];\n            let fsP = '';\n            for (let k = 0; k < cands.length; k++) {\n              if (typeof cands[k] === 'string' && cands[k].trim()) { fsP = fileUriToFsPath(cands[k].trim()) || cands[k].trim(); if (fsP) break; }\n            }\n            let pName = pid && projectById.get(pid)?.name ? String(projectById.get(pid).name).trim() : '';\n            if (!pName && fsP) {\n              const nFs = normP(fsP);\n              for (let h = 0; h < hostProjects.length; h++) {\n                const hp = hostProjects[h];\n                const paths = Array.isArray(hp.paths) && hp.paths.length ? hp.paths : hp.path ? [hp.path] : [];\n                for (let m = 0; m < paths.length; m++) {\n                  const nHp = normP(paths[m]);\n                  if (nHp && (nFs === nHp || nFs.startsWith(nHp + '/'))) { pName = hp.name || ''; break; }\n                }\n                if (pName) break;\n              }\n              if (!pName) pName = fsP.split(/[\\\\/]/).filter(Boolean).pop() || '';\n            }\n            const title = String(s.annotations?.title || s.summary || s.title || '').slice(0, 140);\n            resolved.push({ id: String(cid), title, projectName: pName, fsPath: fsP });\n          }\n          W.__agZenHostCatalog = { projects: hostProjects, items, resolved, updatedAt: Date.now() };\n          W.dispatchEvent?.(new CustomEvent('ag-zen-catalog-ready'));\n        } catch {}\n        return { health: 'ready', items, codeWorkspacePaths: wsPaths, hostProjects };`;
+
   if (!out.includes('__agZenHostCatalog')) {
     out = replaceFirstRegex(
       out,
       /catalogItems = items;\s*return \{ health: 'ready', items, codeWorkspacePaths: wsPaths, hostProjects \};/,
-      `catalogItems = items;\n        try { W.__agZenHostCatalog = { projects: hostProjects, items, updatedAt: Date.now() }; W.dispatchEvent?.(new CustomEvent('ag-zen-catalog-ready')); } catch {}\n        return { health: 'ready', items, codeWorkspacePaths: wsPaths, hostProjects };`,
+      zenCatalogCode,
       'expose host projects catalog',
+      conflicts
+    );
+  } else if (!out.includes('workspaceFolderAbsoluteUri')) {
+    out = replaceFirstRegex(
+      out,
+      /catalogItems = items;\s*try \{ W\.__agZenHostCatalog = \{ projects: hostProjects, items, updatedAt: Date\.now\(\) \}; W\.dispatchEvent\?\.\(new CustomEvent\('ag-zen-catalog-ready'\)\); \} catch \{\}\s*return \{ health: 'ready', items, codeWorkspacePaths: wsPaths, hostProjects \};/,
+      zenCatalogCode,
+      'upgrade host projects catalog v21',
       conflicts
     );
   }
