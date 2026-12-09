@@ -4,7 +4,7 @@ import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 
 const PRISM_DIR = path.join(os.homedir(), '.gemini', 'config', 'plugins', 'obsidian-prism');
-const PATCH_VERSION = 'v19';
+const PATCH_VERSION = 'v20';
 const PATCH_MARKER = `/* @obsidian-prism-liquid-patch:${PATCH_VERSION} */`;
 const isHook = process.argv.includes('--hook');
 
@@ -275,14 +275,13 @@ function patchWallpaperClient(src, conflicts) {
   }
 
   out = out.replace(/\n\/\* @obsidian-prism-liquid-patch:v\d+ \*\/\s*$/, '');
-  if (!out.includes('@ag-zen-sidebar-projects:v1')) {
-    out = `${out.trimEnd()}\n${SIDEBAR_PROJECTS_IIFE}\n`;
-  }
+  out = out.replace(/\n\/\* @ag-zen-sidebar-projects:v\d+ \*\/[\s\S]*$/, '');
+  out = `${out.trimEnd()}\n${SIDEBAR_PROJECTS_IIFE}\n`;
   return `${out.trimEnd()}\n${PATCH_MARKER}\n`;
 }
 
 const SIDEBAR_PROJECTS_IIFE = `
-/* @ag-zen-sidebar-projects:v1 */
+/* @ag-zen-sidebar-projects:v2 */
 ;(function () {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.__agZenSidebarProjectsLoaded) return;
@@ -294,6 +293,7 @@ const SIDEBAR_PROJECTS_IIFE = `
   var POPOVER_ID = 'ag-zen-proj-popover';
   var ALL = '__all__';
   var UNASSIGNED = '__unassigned__';
+  var EXPLICIT_NONE = '__none__';
 
   function loadStore() {
     try {
@@ -317,32 +317,61 @@ const SIDEBAR_PROJECTS_IIFE = `
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
   }
 
+  function getHostCatalogData() {
+    var cat = window.__agZenHostCatalog;
+    var hostProjectNames = [];
+    var hostConvWorkspace = {};
+    if (!cat || typeof cat !== 'object') return { hostProjectNames: hostProjectNames, hostConvWorkspace: hostConvWorkspace };
+    try {
+      if (Array.isArray(cat.projects)) {
+        for (var i = 0; i < cat.projects.length; i++) {
+          var p = cat.projects[i];
+          var pname = (p && (p.name || (p.path ? String(p.path).split(/[\\\\/]/).filter(Boolean).pop() : ''))) || '';
+          pname = String(pname).trim();
+          if (pname && hostProjectNames.indexOf(pname) === -1) hostProjectNames.push(pname);
+        }
+      }
+      if (Array.isArray(cat.items)) {
+        for (var j = 0; j < cat.items.length; j++) {
+          var it = cat.items[j];
+          if (!it || !it.cascadeId) continue;
+          var ws = String(it.workspace || '').trim();
+          if (ws && ws !== 'Standalone') {
+            hostConvWorkspace[String(it.cascadeId)] = ws;
+            if (hostProjectNames.indexOf(ws) === -1) hostProjectNames.push(ws);
+          }
+        }
+      }
+    } catch (e) {}
+    return { hostProjectNames: hostProjectNames, hostConvWorkspace: hostConvWorkspace };
+  }
+
   function ensureStyle() {
     if (document.getElementById(STYLE_ID)) return;
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
-      '#' + PANEL_ID + '{margin:4px 8px 6px 8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,0.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(15,23,42,0.08);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:12.5px;color:#0B0D12;user-select:none;}',
-      'html:not([data-ag-cs-theme="light"]) body:not(.theme-light):not(.light-theme):not(.light) #' + PANEL_ID + '{background:rgba(24,28,40,0.52);border-color:rgba(255,255,255,0.12);color:#E5E7EB;}',
-      '.ag-zen-proj-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 4px 4px;font-weight:700;font-size:12px;opacity:0.85;}',
-      '.ag-zen-proj-add-btn{appearance:none;border:none;background:rgba(15,23,42,0.07);color:inherit;width:20px;height:20px;border-radius:6px;cursor:pointer;font-size:14px;line-height:18px;display:inline-flex;align-items:center;justify-content:center;}',
-      '.ag-zen-proj-add-btn:hover{background:rgba(59,130,246,0.18);}',
+      '#' + PANEL_ID + '{margin:2px 8px 6px 8px;padding:4px 6px;border-radius:10px;background:rgba(255,255,255,0.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:12.5px;color:#0B0D12;user-select:none;}',
+      'html:not([data-ag-cs-theme="light"]) body:not(.theme-light):not(.light-theme):not(.light) #' + PANEL_ID + '{background:rgba(24,28,40,0.34);color:#E5E7EB;}',
+      '.ag-zen-proj-head{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 4px 6px;font-weight:700;font-size:12px;opacity:0.78;}',
+      '.ag-zen-proj-add-btn{appearance:none;border:none;background:transparent;color:inherit;width:20px;height:20px;border-radius:6px;cursor:pointer;font-size:15px;line-height:18px;display:inline-flex;align-items:center;justify-content:center;opacity:0.75;}',
+      '.ag-zen-proj-add-btn:hover{background:rgba(15,23,42,0.08);opacity:1;}',
       '.ag-zen-proj-list{display:flex;flex-direction:column;gap:1px;}',
       '.ag-zen-proj-item{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;border-radius:7px;cursor:pointer;font-weight:500;line-height:1.35;gap:6px;}',
-      '.ag-zen-proj-item:hover{background:rgba(15,23,42,0.07);}',
+      '.ag-zen-proj-item:hover{background:rgba(15,23,42,0.06);}',
       'html:not([data-ag-cs-theme="light"]) body:not(.theme-light):not(.light-theme):not(.light) .ag-zen-proj-item:hover{background:rgba(255,255,255,0.08);}',
-      '.ag-zen-proj-item[data-active="1"]{background:rgba(59,130,246,0.16);color:#1D4ED8;font-weight:700;}',
-      'html:not([data-ag-cs-theme="light"]) body:not(.theme-light):not(.light-theme):not(.light) .ag-zen-proj-item[data-active="1"]{background:rgba(96,165,250,0.22);color:#93C5FD;}',
+      '.ag-zen-proj-item[data-active="1"]{background:rgba(59,130,246,0.14);color:#1D4ED8;font-weight:700;}',
+      'html:not([data-ag-cs-theme="light"]) body:not(.theme-light):not(.light-theme):not(.light) .ag-zen-proj-item[data-active="1"]{background:rgba(96,165,250,0.20);color:#93C5FD;}',
       '.ag-zen-proj-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}',
-      '.ag-zen-proj-right{display:inline-flex;align-items:center;gap:4px;font-size:11px;opacity:0.68;}',
+      '.ag-zen-proj-right{display:inline-flex;align-items:center;gap:4px;font-size:11px;opacity:0.65;}',
       '.ag-zen-proj-del{display:none;border:none;background:transparent;color:inherit;cursor:pointer;padding:0 3px;font-size:12px;line-height:1;opacity:0.7;}',
       '.ag-zen-proj-item:hover .ag-zen-proj-del{display:inline-block;}',
       '.ag-zen-proj-del:hover{color:#EF4444;opacity:1;}',
-      '.ag-zen-proj-toggle{padding:3px 8px;font-size:11.5px;opacity:0.7;cursor:pointer;border-radius:6px;margin-top:2px;}',
+      '.ag-zen-proj-toggle{padding:3px 8px;font-size:11.5px;opacity:0.68;cursor:pointer;border-radius:6px;margin-top:2px;}',
       '.ag-zen-proj-toggle:hover{opacity:1;background:rgba(15,23,42,0.05);}',
-      '.ag-zen-proj-input{width:100%;box-sizing:border-box;margin:4px 0;padding:4px 8px;border-radius:6px;border:1px solid rgba(59,130,246,0.5);background:rgba(255,255,255,0.85);color:#0B0D12;font-size:12px;outline:none;}',
+      '.ag-zen-proj-input,.ag-zen-proj-input:focus,.ag-zen-proj-input:focus-visible{width:100%;box-sizing:border-box;margin:4px 0;padding:4px 8px;border-radius:6px;border:1px solid rgba(59,130,246,0.52) !important;background:rgba(255,255,255,0.88) !important;color:#0B0D12 !important;font-size:12px;outline:none !important;box-shadow:none !important;}',
       '[data-testid="conversation-row-sidebar"][data-ag-zen-proj-hidden="1"]{display:none !important;}',
-      '.ag-zen-row-tag{font-size:10px;padding:1px 5px;border-radius:999px;background:rgba(59,130,246,0.14);color:#1D4ED8;font-weight:600;margin-left:4px;flex-shrink:0;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      '.ag-zen-row-tag{font-size:10px;padding:1px 5px;border-radius:999px;background:rgba(59,130,246,0.13);color:#1D4ED8;font-weight:600;margin-left:4px;flex-shrink:0;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.ag-zen-row-assign-btn{opacity:0;border:none;background:rgba(15,23,42,0.08);color:inherit;border-radius:5px;padding:1px 5px;font-size:10.5px;cursor:pointer;margin-left:3px;flex-shrink:0;transition:opacity 120ms;}',
       '[data-testid="conversation-row-sidebar"]:hover .ag-zen-row-assign-btn,.ag-zen-row-assign-btn:focus{opacity:0.9;}',
       '#' + POPOVER_ID + '{position:fixed;z-index:99999;min-width:176px;max-width:230px;padding:6px;border-radius:10px;background:rgba(255,255,255,0.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(15,23,42,0.12);box-shadow:0 12px 30px rgba(15,23,42,0.22);font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:12.5px;color:#0B0D12;}',
@@ -362,10 +391,27 @@ const SIDEBAR_PROJECTS_IIFE = `
     var link = row.querySelector && row.querySelector('a[href^="/c/"]');
     if (link) {
       var href = link.getAttribute('href');
-      if (href) return href;
+      if (href) return decodeURIComponent(href.replace(/^\\/c\\//, ''));
     }
     var txt = (row.textContent || '').replace(/\\s+/g, ' ').trim();
     return txt ? txt.slice(0, 40) : '';
+  }
+
+  function resolveRowProject(key, st, hostData, allProjects) {
+    if (!key) return '';
+    var manual = st.map[key];
+    if (manual === EXPLICIT_NONE) return '';
+    if (manual && allProjects.indexOf(manual) !== -1) return manual;
+    var hostProj = hostData.hostConvWorkspace[key] || '';
+    if (hostProj && allProjects.indexOf(hostProj) !== -1) return hostProj;
+    return '';
+  }
+
+  function getMergedProjects(st, hostData) {
+    var list = [];
+    hostData.hostProjectNames.forEach(function (n) { if (list.indexOf(n) === -1) list.push(n); });
+    st.projects.forEach(function (n) { if (list.indexOf(n) === -1) list.push(n); });
+    return list;
   }
 
   function closePopover() {
@@ -378,7 +424,9 @@ const SIDEBAR_PROJECTS_IIFE = `
     var key = getConvKey(row);
     if (!key) return;
     var st = loadStore();
-    var curProj = st.map[key] || '';
+    var hostData = getHostCatalogData();
+    var allProjects = getMergedProjects(st, hostData);
+    var curProj = resolveRowProject(key, st, hostData, allProjects);
 
     var pop = document.createElement('div');
     pop.id = POPOVER_ID;
@@ -389,7 +437,7 @@ const SIDEBAR_PROJECTS_IIFE = `
     title.textContent = '归类到项目';
     pop.appendChild(title);
 
-    st.projects.forEach(function (p) {
+    allProjects.forEach(function (p) {
       var opt = document.createElement('div');
       opt.className = 'ag-zen-pop-opt';
       var lbl = document.createElement('span');
@@ -416,7 +464,7 @@ const SIDEBAR_PROJECTS_IIFE = `
       unassign.addEventListener('click', function (ev) {
         ev.stopPropagation();
         var s = loadStore();
-        delete s.map[key];
+        s.map[key] = EXPLICIT_NONE;
         saveStore(s);
         closePopover();
         syncAll();
@@ -460,9 +508,8 @@ const SIDEBAR_PROJECTS_IIFE = `
 
   var addingMode = false;
 
-  function renderPanel(listEl, rows) {
-    var st = loadStore();
-    if (st.active !== ALL && st.active !== UNASSIGNED && st.projects.indexOf(st.active) === -1) {
+  function renderPanel(listEl, rows, st, hostData, allProjects) {
+    if (st.active !== ALL && st.active !== UNASSIGNED && allProjects.indexOf(st.active) === -1) {
       st.active = ALL;
       saveStore(st);
     }
@@ -471,12 +518,9 @@ const SIDEBAR_PROJECTS_IIFE = `
     var unassignedCount = 0;
     for (var i = 0; i < rows.length; i++) {
       var k = getConvKey(rows[i]);
-      var p = k ? st.map[k] : '';
-      if (p && st.projects.indexOf(p) !== -1) {
-        counts[p] = (counts[p] || 0) + 1;
-      } else {
-        unassignedCount++;
-      }
+      var p = resolveRowProject(k, st, hostData, allProjects);
+      if (p) counts[p] = (counts[p] || 0) + 1;
+      else unassignedCount++;
     }
 
     var panel = document.getElementById(PANEL_ID);
@@ -584,14 +628,17 @@ const SIDEBAR_PROJECTS_IIFE = `
       }
 
       makeItem('全部', ALL, rows.length, false);
-      st.projects.forEach(function (p) { makeItem(p, p, counts[p] || 0, true); });
-      if (st.projects.length > 0) makeItem('未归类', UNASSIGNED, unassignedCount, false);
+      allProjects.forEach(function (p) {
+        var isCustomOnly = hostData.hostProjectNames.indexOf(p) === -1;
+        makeItem(p, p, counts[p] || 0, isCustomOnly);
+      });
+      if (allProjects.length > 0) makeItem('未归类', UNASSIGNED, unassignedCount, false);
       panel.appendChild(listBox);
     }
 
     var toggle = document.createElement('div');
     toggle.className = 'ag-zen-proj-toggle';
-    toggle.textContent = st.collapsed ? '展开项目 (' + st.projects.length + ')' : '收起';
+    toggle.textContent = st.collapsed ? '展开项目 (' + allProjects.length + ')' : '收起';
     toggle.addEventListener('click', function () {
       var s = loadStore();
       s.collapsed = !s.collapsed;
@@ -601,12 +648,11 @@ const SIDEBAR_PROJECTS_IIFE = `
     panel.appendChild(toggle);
   }
 
-  function applyFilterAndTags(rows) {
-    var st = loadStore();
+  function applyFilterAndTags(rows, st, hostData, allProjects) {
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i];
       var key = getConvKey(row);
-      var proj = key && st.projects.indexOf(st.map[key]) !== -1 ? st.map[key] : '';
+      var proj = resolveRowProject(key, st, hostData, allProjects);
 
       var show = true;
       if (st.active === UNASSIGNED) show = !proj;
@@ -663,8 +709,11 @@ const SIDEBAR_PROJECTS_IIFE = `
       var listEl = document.querySelector('[data-testid="conversation-list-sidebar"]');
       if (!listEl || !listEl.parentElement) return;
       var rows = listEl.querySelectorAll('[data-testid="conversation-row-sidebar"]');
-      renderPanel(listEl, rows);
-      applyFilterAndTags(rows);
+      var st = loadStore();
+      var hostData = getHostCatalogData();
+      var allProjects = getMergedProjects(st, hostData);
+      renderPanel(listEl, rows, st, hostData, allProjects);
+      applyFilterAndTags(rows, st, hostData, allProjects);
     } catch (e) {}
   }
 
@@ -677,6 +726,7 @@ const SIDEBAR_PROJECTS_IIFE = `
     }, 120);
   }
 
+  window.addEventListener('ag-zen-catalog-ready', scheduleSync);
   document.addEventListener('click', function (ev) {
     var pop = document.getElementById(POPOVER_ID);
     if (pop && !pop.contains(ev.target)) closePopover();
@@ -935,6 +985,16 @@ function patchSidebarClient(src, conflicts) {
       /(host\.chatHomeEl\.setAttribute\('data-visible', '1'\);)/,
       `$1\n        mainHost.setAttribute('data-ag-prism-chat-home-open', '1');`,
       'sidebar shouldShow attr',
+      conflicts
+    );
+  }
+
+  if (!out.includes('__agZenHostCatalog')) {
+    out = replaceFirstRegex(
+      out,
+      /catalogItems = items;\s*return \{ health: 'ready', items, codeWorkspacePaths: wsPaths, hostProjects \};/,
+      `catalogItems = items;\n        try { W.__agZenHostCatalog = { projects: hostProjects, items, updatedAt: Date.now() }; W.dispatchEvent?.(new CustomEvent('ag-zen-catalog-ready')); } catch {}\n        return { health: 'ready', items, codeWorkspacePaths: wsPaths, hostProjects };`,
+      'expose host projects catalog',
       conflicts
     );
   }
