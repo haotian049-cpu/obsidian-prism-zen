@@ -4,7 +4,7 @@ import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 
 const PRISM_DIR = path.join(os.homedir(), '.gemini', 'config', 'plugins', 'obsidian-prism');
-const PATCH_VERSION = 'v18';
+const PATCH_VERSION = 'v19';
 const PATCH_MARKER = `/* @obsidian-prism-liquid-patch:${PATCH_VERSION} */`;
 const isHook = process.argv.includes('--hook');
 
@@ -275,8 +275,435 @@ function patchWallpaperClient(src, conflicts) {
   }
 
   out = out.replace(/\n\/\* @obsidian-prism-liquid-patch:v\d+ \*\/\s*$/, '');
+  if (!out.includes('@ag-zen-sidebar-projects:v1')) {
+    out = `${out.trimEnd()}\n${SIDEBAR_PROJECTS_IIFE}\n`;
+  }
   return `${out.trimEnd()}\n${PATCH_MARKER}\n`;
 }
+
+const SIDEBAR_PROJECTS_IIFE = `
+/* @ag-zen-sidebar-projects:v1 */
+;(function () {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (window.__agZenSidebarProjectsLoaded) return;
+  window.__agZenSidebarProjectsLoaded = true;
+
+  var STORAGE_KEY = 'ag_zen_sidebar_projects_v1';
+  var STYLE_ID = 'ag-zen-proj-style';
+  var PANEL_ID = 'ag-zen-proj-panel';
+  var POPOVER_ID = 'ag-zen-proj-popover';
+  var ALL = '__all__';
+  var UNASSIGNED = '__unassigned__';
+
+  function loadStore() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            projects: Array.isArray(parsed.projects) ? parsed.projects.filter(function (x) { return typeof x === 'string' && x.trim(); }) : [],
+            map: parsed.map && typeof parsed.map === 'object' ? parsed.map : {},
+            active: typeof parsed.active === 'string' ? parsed.active : ALL,
+            collapsed: Boolean(parsed.collapsed)
+          };
+        }
+      }
+    } catch (e) {}
+    return { projects: [], map: {}, active: ALL, collapsed: false };
+  }
+
+  function saveStore(st) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+  }
+
+  function ensureStyle() {
+    if (document.getElementById(STYLE_ID)) return;
+    var st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = [
+      '#' + PANEL_ID + '{margin:4px 8px 6px 8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,0.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(15,23,42,0.08);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:12.5px;color:#0B0D12;user-select:none;}',
+      'html:not([data-ag-cs-theme="light"]) body:not(.theme-light):not(.light-theme):not(.light) #' + PANEL_ID + '{background:rgba(24,28,40,0.52);border-color:rgba(255,255,255,0.12);color:#E5E7EB;}',
+      '.ag-zen-proj-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 4px 4px;font-weight:700;font-size:12px;opacity:0.85;}',
+      '.ag-zen-proj-add-btn{appearance:none;border:none;background:rgba(15,23,42,0.07);color:inherit;width:20px;height:20px;border-radius:6px;cursor:pointer;font-size:14px;line-height:18px;display:inline-flex;align-items:center;justify-content:center;}',
+      '.ag-zen-proj-add-btn:hover{background:rgba(59,130,246,0.18);}',
+      '.ag-zen-proj-list{display:flex;flex-direction:column;gap:1px;}',
+      '.ag-zen-proj-item{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;border-radius:7px;cursor:pointer;font-weight:500;line-height:1.35;gap:6px;}',
+      '.ag-zen-proj-item:hover{background:rgba(15,23,42,0.07);}',
+      'html:not([data-ag-cs-theme="light"]) body:not(.theme-light):not(.light-theme):not(.light) .ag-zen-proj-item:hover{background:rgba(255,255,255,0.08);}',
+      '.ag-zen-proj-item[data-active="1"]{background:rgba(59,130,246,0.16);color:#1D4ED8;font-weight:700;}',
+      'html:not([data-ag-cs-theme="light"]) body:not(.theme-light):not(.light-theme):not(.light) .ag-zen-proj-item[data-active="1"]{background:rgba(96,165,250,0.22);color:#93C5FD;}',
+      '.ag-zen-proj-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}',
+      '.ag-zen-proj-right{display:inline-flex;align-items:center;gap:4px;font-size:11px;opacity:0.68;}',
+      '.ag-zen-proj-del{display:none;border:none;background:transparent;color:inherit;cursor:pointer;padding:0 3px;font-size:12px;line-height:1;opacity:0.7;}',
+      '.ag-zen-proj-item:hover .ag-zen-proj-del{display:inline-block;}',
+      '.ag-zen-proj-del:hover{color:#EF4444;opacity:1;}',
+      '.ag-zen-proj-toggle{padding:3px 8px;font-size:11.5px;opacity:0.7;cursor:pointer;border-radius:6px;margin-top:2px;}',
+      '.ag-zen-proj-toggle:hover{opacity:1;background:rgba(15,23,42,0.05);}',
+      '.ag-zen-proj-input{width:100%;box-sizing:border-box;margin:4px 0;padding:4px 8px;border-radius:6px;border:1px solid rgba(59,130,246,0.5);background:rgba(255,255,255,0.85);color:#0B0D12;font-size:12px;outline:none;}',
+      '[data-testid="conversation-row-sidebar"][data-ag-zen-proj-hidden="1"]{display:none !important;}',
+      '.ag-zen-row-tag{font-size:10px;padding:1px 5px;border-radius:999px;background:rgba(59,130,246,0.14);color:#1D4ED8;font-weight:600;margin-left:4px;flex-shrink:0;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      '.ag-zen-row-assign-btn{opacity:0;border:none;background:rgba(15,23,42,0.08);color:inherit;border-radius:5px;padding:1px 5px;font-size:10.5px;cursor:pointer;margin-left:3px;flex-shrink:0;transition:opacity 120ms;}',
+      '[data-testid="conversation-row-sidebar"]:hover .ag-zen-row-assign-btn,.ag-zen-row-assign-btn:focus{opacity:0.9;}',
+      '#' + POPOVER_ID + '{position:fixed;z-index:99999;min-width:176px;max-width:230px;padding:6px;border-radius:10px;background:rgba(255,255,255,0.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(15,23,42,0.12);box-shadow:0 12px 30px rgba(15,23,42,0.22);font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:12.5px;color:#0B0D12;}',
+      'html:not([data-ag-cs-theme="light"]) body:not(.theme-light):not(.light-theme):not(.light) #' + POPOVER_ID + '{background:rgba(24,28,40,0.95);border-color:rgba(255,255,255,0.16);color:#F3F4F6;}',
+      '.ag-zen-pop-title{font-size:11px;font-weight:700;opacity:0.6;padding:3px 8px 4px;}',
+      '.ag-zen-pop-opt{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;border-radius:6px;cursor:pointer;}',
+      '.ag-zen-pop-opt:hover{background:rgba(59,130,246,0.14);}',
+      '.ag-zen-pop-sep{height:1px;background:rgba(128,136,156,0.22);margin:4px 0;}'
+    ].join('\\n');
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function getConvKey(row) {
+    if (!row) return '';
+    var cid = row.getAttribute && row.getAttribute('data-cascade-id');
+    if (cid) return cid;
+    var link = row.querySelector && row.querySelector('a[href^="/c/"]');
+    if (link) {
+      var href = link.getAttribute('href');
+      if (href) return href;
+    }
+    var txt = (row.textContent || '').replace(/\\s+/g, ' ').trim();
+    return txt ? txt.slice(0, 40) : '';
+  }
+
+  function closePopover() {
+    var old = document.getElementById(POPOVER_ID);
+    if (old) old.remove();
+  }
+
+  function openAssignPopover(row, anchorX, anchorY) {
+    closePopover();
+    var key = getConvKey(row);
+    if (!key) return;
+    var st = loadStore();
+    var curProj = st.map[key] || '';
+
+    var pop = document.createElement('div');
+    pop.id = POPOVER_ID;
+    pop.setAttribute('data-ag-zen-own', '1');
+
+    var title = document.createElement('div');
+    title.className = 'ag-zen-pop-title';
+    title.textContent = '归类到项目';
+    pop.appendChild(title);
+
+    st.projects.forEach(function (p) {
+      var opt = document.createElement('div');
+      opt.className = 'ag-zen-pop-opt';
+      var lbl = document.createElement('span');
+      lbl.textContent = p;
+      var chk = document.createElement('span');
+      chk.textContent = curProj === p ? '✓' : '';
+      opt.appendChild(lbl);
+      opt.appendChild(chk);
+      opt.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var s = loadStore();
+        s.map[key] = p;
+        saveStore(s);
+        closePopover();
+        syncAll();
+      });
+      pop.appendChild(opt);
+    });
+
+    if (curProj) {
+      var unassign = document.createElement('div');
+      unassign.className = 'ag-zen-pop-opt';
+      unassign.textContent = '移出项目（设为未归类）';
+      unassign.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var s = loadStore();
+        delete s.map[key];
+        saveStore(s);
+        closePopover();
+        syncAll();
+      });
+      pop.appendChild(unassign);
+    }
+
+    var sep = document.createElement('div');
+    sep.className = 'ag-zen-pop-sep';
+    pop.appendChild(sep);
+
+    var inp = document.createElement('input');
+    inp.className = 'ag-zen-proj-input';
+    inp.placeholder = '+ 新建项目并归类（回车）';
+    inp.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    inp.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') {
+        var name = inp.value.trim();
+        if (name) {
+          var s = loadStore();
+          if (s.projects.indexOf(name) === -1) s.projects.push(name);
+          s.map[key] = name;
+          saveStore(s);
+          closePopover();
+          syncAll();
+        }
+      } else if (ev.key === 'Escape') {
+        closePopover();
+      }
+    });
+    pop.appendChild(inp);
+
+    document.body.appendChild(pop);
+    var pw = pop.offsetWidth || 190;
+    var ph = pop.offsetHeight || 160;
+    var left = Math.min(window.innerWidth - pw - 10, Math.max(8, anchorX));
+    var top = Math.min(window.innerHeight - ph - 10, Math.max(8, anchorY));
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  }
+
+  var addingMode = false;
+
+  function renderPanel(listEl, rows) {
+    var st = loadStore();
+    if (st.active !== ALL && st.active !== UNASSIGNED && st.projects.indexOf(st.active) === -1) {
+      st.active = ALL;
+      saveStore(st);
+    }
+
+    var counts = {};
+    var unassignedCount = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var k = getConvKey(rows[i]);
+      var p = k ? st.map[k] : '';
+      if (p && st.projects.indexOf(p) !== -1) {
+        counts[p] = (counts[p] || 0) + 1;
+      } else {
+        unassignedCount++;
+      }
+    }
+
+    var panel = document.getElementById(PANEL_ID);
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = PANEL_ID;
+      panel.setAttribute('data-ag-zen-own', '1');
+      listEl.parentElement.insertBefore(panel, listEl);
+    } else if (panel.nextElementSibling !== listEl) {
+      listEl.parentElement.insertBefore(panel, listEl);
+    }
+
+    panel.innerHTML = '';
+
+    var head = document.createElement('div');
+    head.className = 'ag-zen-proj-head';
+    var hTitle = document.createElement('span');
+    hTitle.textContent = '项目';
+    var addBtn = document.createElement('button');
+    addBtn.className = 'ag-zen-proj-add-btn';
+    addBtn.type = 'button';
+    addBtn.title = '新建项目分组';
+    addBtn.textContent = '+';
+    addBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      addingMode = !addingMode;
+      var s = loadStore();
+      if (s.collapsed) { s.collapsed = false; saveStore(s); }
+      syncAll();
+    });
+    head.appendChild(hTitle);
+    head.appendChild(addBtn);
+    panel.appendChild(head);
+
+    if (addingMode && !st.collapsed) {
+      var inp = document.createElement('input');
+      inp.className = 'ag-zen-proj-input';
+      inp.placeholder = '输入项目名，回车创建…';
+      inp.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+          var name = inp.value.trim();
+          if (name) {
+            var s = loadStore();
+            if (s.projects.indexOf(name) === -1) s.projects.push(name);
+            s.active = name;
+            saveStore(s);
+          }
+          addingMode = false;
+          syncAll();
+        } else if (ev.key === 'Escape') {
+          addingMode = false;
+          syncAll();
+        }
+      });
+      panel.appendChild(inp);
+      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 10);
+    }
+
+    if (!st.collapsed) {
+      var listBox = document.createElement('div');
+      listBox.className = 'ag-zen-proj-list';
+
+      function makeItem(label, keyName, countVal, deletable) {
+        var item = document.createElement('div');
+        item.className = 'ag-zen-proj-item';
+        if (st.active === keyName) item.setAttribute('data-active', '1');
+
+        var nameSpan = document.createElement('span');
+        nameSpan.className = 'ag-zen-proj-name';
+        nameSpan.textContent = label;
+
+        var right = document.createElement('span');
+        right.className = 'ag-zen-proj-right';
+        var cnt = document.createElement('span');
+        cnt.textContent = String(countVal);
+        right.appendChild(cnt);
+
+        if (deletable) {
+          var del = document.createElement('button');
+          del.className = 'ag-zen-proj-del';
+          del.type = 'button';
+          del.title = '删除该项目分组';
+          del.textContent = '×';
+          del.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            var s = loadStore();
+            s.projects = s.projects.filter(function (x) { return x !== keyName; });
+            Object.keys(s.map).forEach(function (ck) { if (s.map[ck] === keyName) delete s.map[ck]; });
+            if (s.active === keyName) s.active = ALL;
+            saveStore(s);
+            syncAll();
+          });
+          right.appendChild(del);
+        }
+
+        item.appendChild(nameSpan);
+        item.appendChild(right);
+        item.addEventListener('click', function () {
+          var s = loadStore();
+          s.active = (s.active === keyName && keyName !== ALL) ? ALL : keyName;
+          saveStore(s);
+          syncAll();
+        });
+        listBox.appendChild(item);
+      }
+
+      makeItem('全部', ALL, rows.length, false);
+      st.projects.forEach(function (p) { makeItem(p, p, counts[p] || 0, true); });
+      if (st.projects.length > 0) makeItem('未归类', UNASSIGNED, unassignedCount, false);
+      panel.appendChild(listBox);
+    }
+
+    var toggle = document.createElement('div');
+    toggle.className = 'ag-zen-proj-toggle';
+    toggle.textContent = st.collapsed ? '展开项目 (' + st.projects.length + ')' : '收起';
+    toggle.addEventListener('click', function () {
+      var s = loadStore();
+      s.collapsed = !s.collapsed;
+      saveStore(s);
+      syncAll();
+    });
+    panel.appendChild(toggle);
+  }
+
+  function applyFilterAndTags(rows) {
+    var st = loadStore();
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var key = getConvKey(row);
+      var proj = key && st.projects.indexOf(st.map[key]) !== -1 ? st.map[key] : '';
+
+      var show = true;
+      if (st.active === UNASSIGNED) show = !proj;
+      else if (st.active !== ALL) show = (proj === st.active);
+
+      if (show) row.removeAttribute('data-ag-zen-proj-hidden');
+      else row.setAttribute('data-ag-zen-proj-hidden', '1');
+
+      if (!row.getAttribute('data-ag-zen-ctx')) {
+        row.setAttribute('data-ag-zen-ctx', '1');
+        row.addEventListener('contextmenu', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openAssignPopover(this, ev.clientX, ev.clientY);
+        });
+      }
+
+      var tag = row.querySelector('.ag-zen-row-tag');
+      if (proj) {
+        if (!tag) {
+          tag = document.createElement('span');
+          tag.className = 'ag-zen-row-tag';
+          tag.setAttribute('data-ag-zen-own', '1');
+          row.appendChild(tag);
+        }
+        if (tag.textContent !== proj) tag.textContent = proj;
+      } else if (tag) {
+        tag.remove();
+      }
+
+      var btn = row.querySelector('.ag-zen-row-assign-btn');
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.className = 'ag-zen-row-assign-btn';
+        btn.type = 'button';
+        btn.setAttribute('data-ag-zen-own', '1');
+        btn.title = '归类到项目';
+        btn.textContent = '归类';
+        btn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var r = ev.currentTarget.closest('[data-testid="conversation-row-sidebar"]');
+          var rect = ev.currentTarget.getBoundingClientRect();
+          if (r) openAssignPopover(r, rect.left, rect.bottom + 4);
+        });
+        row.appendChild(btn);
+      }
+    }
+  }
+
+  function syncAll() {
+    try {
+      ensureStyle();
+      var listEl = document.querySelector('[data-testid="conversation-list-sidebar"]');
+      if (!listEl || !listEl.parentElement) return;
+      var rows = listEl.querySelectorAll('[data-testid="conversation-row-sidebar"]');
+      renderPanel(listEl, rows);
+      applyFilterAndTags(rows);
+    } catch (e) {}
+  }
+
+  var syncTimer = 0;
+  function scheduleSync() {
+    if (syncTimer) return;
+    syncTimer = setTimeout(function () {
+      syncTimer = 0;
+      syncAll();
+    }, 120);
+  }
+
+  document.addEventListener('click', function (ev) {
+    var pop = document.getElementById(POPOVER_ID);
+    if (pop && !pop.contains(ev.target)) closePopover();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') closePopover();
+  });
+
+  var obs = new MutationObserver(function (muts) {
+    for (var i = 0; i < muts.length; i++) {
+      var t = muts[i].target;
+      if (t && t.closest && t.closest('[data-ag-zen-own="1"]')) continue;
+      scheduleSync();
+      break;
+    }
+  });
+  if (document.body) {
+    obs.observe(document.body, { childList: true, subtree: true });
+    syncAll();
+  } else {
+    document.addEventListener('DOMContentLoaded', function () {
+      obs.observe(document.body, { childList: true, subtree: true });
+      syncAll();
+    });
+  }
+})();
+`;
 
 function patchWallpaperService(src, conflicts) {
   let out = src;
