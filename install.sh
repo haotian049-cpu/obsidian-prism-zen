@@ -6,8 +6,8 @@ PRISM_DIR="${PLUGINS_ROOT}/obsidian-prism"
 ZEN_DIR="${PLUGINS_ROOT}/obsidian-prism-zen"
 POWERTOOLS_DIR="${PLUGINS_ROOT}/agy-powertools"
 PET_DIR="${PLUGINS_ROOT}/gemini-pet"
-ZEN_REPO_URL="https://github.com/haotian049-cpu/obsidian-prism-zen.git"
-RAW_BASE="https://raw.githubusercontent.com/haotian049-cpu/obsidian-prism-zen/main/plugin"
+ZEN_REPO_URL="https://github.com/lumereX/obsidian-prism-zen.git"
+RAW_BASE="https://raw.githubusercontent.com/lumereX/obsidian-prism-zen/main/plugin"
 
 ONLY_ZEN=0
 NO_POWERTOOLS=0

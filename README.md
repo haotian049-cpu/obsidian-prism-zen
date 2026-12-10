@@ -114,7 +114,7 @@
 把下面这段提示词直接复制发给你的 **Antigravity / Claude Code / Cursor** 等 AI 助手：
 
 ```text
-请帮我智能安装 Obsidian Prism Zen 增强全家桶（仓库：https://github.com/haotian049-cpu/obsidian-prism-zen）：
+请帮我智能安装 Obsidian Prism Zen 增强全家桶（仓库：https://github.com/lumereX/obsidian-prism-zen）：
 1. 先检查我本地 ~/.gemini/config/plugins/ 中已经安装了哪些插件（obsidian-prism、agy-powertools、gemini-pet），务必保留我已有的插件与个人配置不被覆盖；
 2. 仅针对缺失的组件进行按需补齐（缺失 obsidian-prism 自动从 RMvdesi/obsidian-prism 安装；缺失 agy-powertools 自动从 WhiteBr1ck/agy-powertools 安装；若我是 macOS Apple Silicon 或 Windows，且缺失桌宠，自动部署仓库内的 extras/gemini-pet，Windows 需确保 hooks.json 使用本机可用的 python 命令）；
 3. 部署 obsidian-prism-zen 伴生补丁包（plugin.json、apply-patch.mjs 与适配本机路径的 hooks.json）并立即运行补丁校验，确认零冲突、语法检查通过；
@@ -125,25 +125,25 @@
 ### 方式二：⚡ 一行命令智能一键安装（macOS / Linux）
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/haotian049-cpu/obsidian-prism-zen/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/lumereX/obsidian-prism-zen/main/install.sh | bash
 ```
 
 按需定制安装参数（已装过的插件会自动跳过，也可以手动加参数跳过）：
 ```bash
 # 只装 Zen 视觉美化补丁包（不装遥测和桌宠，缺失原版 prism 时仍会自动补装）
-curl -fsSL https://raw.githubusercontent.com/haotian049-cpu/obsidian-prism-zen/main/install.sh | bash -s -- --only-zen
+curl -fsSL https://raw.githubusercontent.com/lumereX/obsidian-prism-zen/main/install.sh | bash -s -- --only-zen
 
 # 跳过遥测插件 或 跳过桌宠
-curl -fsSL https://raw.githubusercontent.com/haotian049-cpu/obsidian-prism-zen/main/install.sh | bash -s -- --no-powertools --no-pet
+curl -fsSL https://raw.githubusercontent.com/lumereX/obsidian-prism-zen/main/install.sh | bash -s -- --no-powertools --no-pet
 
 # 一键卸载（仅移除 obsidian-prism-zen 与 gemini-pet，保留上游插件与个人数据）
-curl -fsSL https://raw.githubusercontent.com/haotian049-cpu/obsidian-prism-zen/main/install.sh | bash -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/lumereX/obsidian-prism-zen/main/install.sh | bash -s -- --uninstall
 ```
 
 ### 方式三：🪟 跨平台 / 本地仓库安装（Windows / macOS / Linux）
 
 ```bash
-git clone https://github.com/haotian049-cpu/obsidian-prism-zen.git
+git clone https://github.com/lumereX/obsidian-prism-zen.git
 cd obsidian-prism-zen
 node install.mjs        # 同样支持 --only-zen / --no-powertools / --no-pet / --uninstall
 ```
